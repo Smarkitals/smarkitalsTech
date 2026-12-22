@@ -1,0 +1,47 @@
+---
+import Breadcrumbs from './Breadcrumbs.astro';
+import type { Crumb } from '../lib/seo';
+interface Props {
+  title: string;
+  eyebrow?: string;
+  lede?: string;
+  crumbs?: Crumb[];
+  variant?: 'ivory' | 'ink';
+  art?: 'grid' | 'orbit' | 'none';
+}
+const { title, eyebrow, lede, crumbs, variant = 'ivory', art = 'grid' } = Astro.props;
+const stroke = variant === 'ink' ? 'rgba(247,243,236,0.14)' : 'rgba(14,26,43,0.09)';
+const accent = variant === 'ink' ? '#a9c1f5' : '#4a7be0';
+---
+<section class={`page-hero ${variant === 'ink' ? 'page-hero--ink' : ''}`}>
+  {art !== 'none' && (
+    <svg class="page-hero__art" viewBox="0 0 600 600" aria-hidden="true" fill="none">
+      {art === 'grid' ? (
+        <g stroke={stroke}>
+          {Array.from({ length: 9 }, (_, i) => <line x1={60 + i * 60} y1="40" x2={60 + i * 60} y2="560" />)}
+          {Array.from({ length: 9 }, (_, i) => <line x1="40" y1={60 + i * 60} x2="560" y2={60 + i * 60} />)}
+          <rect x="240" y="180" width="180" height="180" stroke={accent} stroke-width="1.5" />
+          <circle cx="420" cy="180" r="5" fill={accent} stroke="none" />
+          <circle cx="240" cy="360" r="3.5" fill={accent} stroke="none" />
+        </g>
+      ) : (
+        <g stroke={stroke}>
+          <circle cx="330" cy="290" r="230" />
+          <circle cx="330" cy="290" r="160" />
+          <circle cx="330" cy="290" r="90" stroke={accent} stroke-width="1.5" />
+          <circle cx="420" cy="230" r="6" fill={accent} stroke="none" />
+        </g>
+      )}
+    </svg>
+  )}
+  <div class="wrap page-hero__inner">
+    <div>
+      {crumbs && <Breadcrumbs items={crumbs} />}
+    </div>
+    <slot name="before-title" />
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h1 class="h1" style="max-width:20ch">{title}</h1>
+    {lede && <p class="lede">{lede}</p>}
+    <slot />
+  </div>
+</section>

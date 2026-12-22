@@ -1,0 +1,111 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import InquiryCTA from '../../components/InquiryCTA.astro';
+import ExtLink from '../../components/ExtLink.astro';
+import { process } from '../../content/process';
+import { sisters } from '../../content/site';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Approach', href: '/approach/' }];
+const models = [
+  { t: 'Assessment', d: 'A short review of your processes and systems. You receive a prioritised list of opportunities, a recommended architecture and an indicative plan, whether or not we do the work.', when: 'You know something is wrong but not what to fix first.' },
+  { t: 'Project', d: 'A defined scope delivered in phases: blueprint, build, integration, testing and go-live, with a fixed plan and regular demos.', when: 'You know the outcome you need, such as an ERP rollout or a portal.' },
+  { t: 'Ongoing optimisation', d: 'A monthly arrangement to run, monitor and improve your systems and automations as the business changes.', when: 'Your systems are live and you want them to keep improving.' },
+];
+const principles = [
+  { t: 'Business problem first', d: 'Every recommendation starts with a process and a number: the time, errors or cash the change is meant to address.' },
+  { t: 'Configure before you build', d: 'We use what you already own where we can, buy where the market has solved the problem, and build only what is genuinely specific to you.' },
+  { t: 'Audit-grade testing', d: 'We test with real transactions and keep the evidence, so finance and auditors can rely on what the system produces.' },
+  { t: 'Adoption is part of delivery', d: 'A system nobody uses has failed. Training, support and usage reviews are in every plan.' },
+];
+---
+<BaseLayout
+  title="Our Approach: From Process to Working System | Smarkitals Technologies"
+  description="How Smarkitals Technologies works: business need analysis, solution blueprint, build and automation, integration, testing and continuous optimisation."
+  breadcrumbs={crumbs}
+>
+  <PageHero crumbs={crumbs} eyebrow="Approach" title="From the way you work today to a system that improves it." lede="Six steps that start with your process and your numbers, and end with a system your team relies on. You see progress early and evidence before anything goes live." art="grid" />
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <ol class="tl">
+        {process.map((p, i) => (
+          <li class="tl__item reveal" style={`--i:${i % 3}`}>
+            <span class="tl__n mono" aria-hidden="true">{p.n}</span>
+            <div class="tl__body">
+              <h2 class="h3">{p.title}</h2>
+              <p class="muted">{p.text}</p>
+            </div>
+            <p class="tl__out"><span class="small muted">You receive</span><strong>{p.output}</strong></p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Ways to work with us</p>
+        <h2 class="h2">Start small, or start with the whole project.</h2>
+      </div>
+      <div class="grid-3">
+        {models.map((m, i) => (
+          <article class="card reveal" style={`--i:${i}`}>
+            <h3 class="h3">{m.t}</h3>
+            <p class="muted">{m.d}</p>
+            <p class="card__foot small"><strong>Best when:</strong> {m.when}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--deep">
+    <div class="wrap split">
+      <div class="stack">
+        <p class="eyebrow">Principles</p>
+        <h2 class="h2">What you can hold us to.</h2>
+      </div>
+      <div class="grid-2">
+        {principles.map((p, i) => (
+          <div class="pr reveal" style={`--i:${i}`}><h3 class="h4">{p.t}</h3><p class="muted small">{p.d}</p></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap split">
+      <div class="stack">
+        <p class="eyebrow">Business and technology</p>
+        <h2 class="h2">When a project needs advice as well as software.</h2>
+      </div>
+      <div class="stack-lg">
+        <p class="lede">Some projects depend as much on how the business is run as on the system. When that happens, our sister business {sisters.strategist.name} maps the process, costing and controls, and we design, configure and deliver the system.</p>
+        <div class="split-roles">
+          <div class="role"><p class="role__who">{sisters.strategist.short}</p><ul class="dashes small"><li>Process redesign and ownership</li><li>Product costing and margins</li><li>Controls and policies</li></ul></div>
+          <div class="role role--tech"><p class="role__who">Smarkitals Technologies</p><ul class="dashes small"><li>Architecture and configuration</li><li>Integrations and data migration</li><li>Testing, training and adoption</li></ul></div>
+        </div>
+        <p class="small muted">Each company contracts for its own part of the work. <ExtLink class="link" href={sisters.strategist.url} dest="strategist">Visit {sisters.strategist.label}</ExtLink></p>
+      </div>
+    </div>
+  </section>
+
+  <InquiryCTA />
+</BaseLayout>
+<style>
+  .tl { list-style: none; display: grid; gap: 0; border-top: 1px solid var(--line); }
+  .tl__item { display: grid; gap: var(--space-3) var(--space-6); padding: var(--space-6) 0; border-bottom: 1px solid var(--line); }
+  @media (min-width: 900px) { .tl__item { grid-template-columns: 6rem 1fr 18rem; align-items: start; } }
+  .tl__n { font-size: 2rem; color: var(--teal); font-weight: 600; line-height: 1; }
+  .tl__body { display: grid; gap: var(--space-2); max-width: 60ch; }
+  .tl__out { display: grid; gap: 0.15rem; padding: var(--space-4); border-radius: var(--radius); background: var(--teal-soft); }
+  .tl__out strong { color: var(--teal); font-weight: 600; }
+  .pr { padding: var(--space-5); border: 1px solid rgba(169, 193, 245, 0.2); border-radius: var(--radius); display: grid; gap: var(--space-2); align-content: start; }
+  .pr .h4 { color: var(--ivory); }
+  .split-roles { display: grid; gap: var(--space-4); }
+  @media (min-width: 720px) { .split-roles { grid-template-columns: 1fr 1fr; } }
+  .role { padding: var(--space-5); border-radius: var(--radius); background: var(--ivory); border-left: 4px solid var(--brass); display: grid; gap: var(--space-3); }
+  .role--tech { border-left-color: var(--teal); }
+  .role__who { font-weight: 650; }
+</style>

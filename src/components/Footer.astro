@@ -1,0 +1,84 @@
+---
+import Logo from './Logo.astro';
+import MmfLogo from './MmfLogo.astro';
+import ExtLink from './ExtLink.astro';
+import { site, contacts, sisters, social } from '../content/site';
+import { publishedServices } from '../content/services';
+import { publishedProducts } from '../content/products';
+import { policies } from '../content/policies';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer__top">
+      <div class="stack">
+        <a href="/" class="footer__brand" aria-label="Smarkitals Technologies home">
+          <Logo name="technologies" reverse height={46} alt="" />
+        </a>
+        <p style="max-width:40ch">Automation, ERP, business intelligence and software products for businesses that want their systems to show up in the numbers.</p>
+        {contacts.email && <p><a href={`mailto:${contacts.email}`}>{contacts.email}</a></p>}
+        {contacts.phone && <p><a href={`tel:${contacts.phone.replace(/\s/g, '')}`}>{contacts.phone}</a></p>}
+        {contacts.address && <address style="font-style:normal">{contacts.address}</address>}
+        <a href="/contact/" class="btn btn--light" style="margin-top:var(--space-5)">Book a discovery call</a>
+      </div>
+      <div class="footer__cols">
+        <div>
+          <h2>Services</h2>
+          <ul>{publishedServices.slice(0, 5).map((s) => <li><a href={`/services/${s.slug}/`}>{s.short}</a></li>)}<li><a href="/services/">All services</a></li></ul>
+        </div>
+        <div>
+          <h2>Products</h2>
+          <ul>{publishedProducts.map((p) => <li><a href={`/products/${p.slug}/`}>{p.name}</a></li>)}<li><a href="/products/">All products</a></li></ul>
+        </div>
+        <div>
+          <h2>Company</h2>
+          <ul>
+            <li><a href="/about/">About</a></li>
+            <li><a href="/approach/">Approach</a></li>
+            <li><a href="/contact/">Contact</a></li>
+            {social.map((s) => <li><ExtLink href={s.href}>{s.label}</ExtLink></li>)}
+          </ul>
+        </div>
+        <div>
+          <h2>Smarkitals Group</h2>
+          <ul>
+            <li><ExtLink href={sisters.group.url} dest="group">Group website</ExtLink></li>
+            <li><ExtLink href="https://smarkitalsgroup.com/leadership/" dest="group">Leadership</ExtLink></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer__entities" aria-label="Smarkitals Group websites">
+      <div class="footer__entity">
+        <Logo name="group" reverse height={30} alt="" class="footer__logo" />
+        <strong>Smarkitals Group</strong>
+        <span>Business advisory, operations and technology under one group</span>
+        <span>Website: <ExtLink class="ext" href={sisters.group.url} dest="group">{sisters.group.label}</ExtLink></span>
+      </div>
+      <div class="footer__entity">
+        <Logo name="strategist" reverse height={30} alt="" class="footer__logo" />
+        <strong>{sisters.strategist.name}</strong>
+        <span>Business advisory, consulting and managed services</span>
+        <span>Website: <ExtLink class="ext" href={sisters.strategist.url} dest="strategist">{sisters.strategist.label}</ExtLink></span>
+      </div>
+      <div class="footer__entity">
+        <MmfLogo variant="icon-round" height={34} alt="" class="footer__logo" />
+        <strong>{sisters.foundation.name}</strong>
+        <span>Social impact initiative of Smarkitals Group; a separately governed nonprofit</span>
+        <span>Official website: <ExtLink class="ext" href={sisters.foundation.url} dest="foundation">{sisters.foundation.label}</ExtLink></span>
+      </div>
+    </div>
+
+    <div class="footer__legal">
+      <p>{site.disclosure}</p>
+      <div class="footer__legal-row">
+        <p>© {year} {site.legalName}</p>
+        <ul>
+          {policies.filter((p) => p.status === 'published').map((p) => <li><a href={`/${p.slug}/`}>{p.title}</a></li>)}
+          <li><a href="/sitemap.xml">Sitemap</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>

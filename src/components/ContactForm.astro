@@ -1,0 +1,255 @@
+---
+import Arrow from './Arrow.astro';
+import ExtLink from './ExtLink.astro';
+import { publishedServices } from '../content/services';
+import { publishedProducts } from '../content/products';
+import { contacts, sisters } from '../content/site';
+import { env } from '../lib/seo';
+
+const endpoint = env.inquiryEndpoint;
+---
+<div class="cform" data-cform data-endpoint={endpoint || undefined}>
+  {!endpoint && (
+    <div class="form-status form-status--info" role="note">
+      <p><strong>Online inquiries are not switched on yet.</strong></p>
+      {contacts.email
+        ? <p class="small">Please email us at <a class="link" href={`mailto:${contacts.email}`}>{contacts.email}</a> with a few lines about your business and what you need. We reply to every inquiry.</p>
+        : <p class="small">Please reach us through <ExtLink class="link" href={sisters.group.url} dest="group">smarkitalsgroup.com</ExtLink> until the form is connected.</p>}
+    </div>
+  )}
+
+  <form novalidate data-form action={endpoint || undefined} method="post">
+    <fieldset disabled={!endpoint} class="cform__fs">
+      <legend class="sr-only">Inquiry details</legend>
+      <div class="form-grid form-grid--2">
+        <div class="field">
+          <label for="f-name">Full name</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="e-name" />
+          <p class="error" id="e-name" data-error-for="name"></p>
+        </div>
+        <div class="field">
+          <label for="f-email">Work email</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="200" aria-describedby="e-email" />
+          <p class="error" id="e-email" data-error-for="email"></p>
+        </div>
+        <div class="field">
+          <label for="f-phone">Phone <span class="muted" style="font-weight:400">(optional)</span></label>
+          <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" aria-describedby="e-phone" />
+          <p class="error" id="e-phone" data-error-for="phone"></p>
+        </div>
+        <div class="field">
+          <label for="f-org">Organisation</label>
+          <input id="f-org" name="organisation" type="text" autocomplete="organization" required maxlength="160" aria-describedby="e-org" />
+          <p class="error" id="e-org" data-error-for="organisation"></p>
+        </div>
+      </div>
+
+      <div class="field mt-5">
+        <label for="f-interest">Service or solution of interest</label>
+        <select id="f-interest" name="interest" required aria-describedby="h-interest e-interest">
+          <option value="">Select one</option>
+          <optgroup label="Services">
+            {publishedServices.map((s) => <option value={s.slug} data-route="technologies">{s.title}</option>)}
+          </optgroup>
+          <optgroup label="Products">
+            {publishedProducts.map((p) => <option value={p.slug} data-route="technologies">{p.name}</option>)}
+          </optgroup>
+          <optgroup label="Other">
+            <option value="assessment" data-route="technologies">Technology assessment / not sure yet</option>
+            <option value="advisory" data-route="strategist">Accounting, tax or business advisory (Smarkitals Strategist)</option>
+            <option value="foundation" data-route="foundation">Mel Milap Foundation — partnership, volunteering or donations</option>
+          </optgroup>
+        </select>
+        <p class="hint" id="h-interest" data-route-hint>Choose the closest match; we’ll take it from there.</p>
+        <p class="error" id="e-interest" data-error-for="interest"></p>
+      </div>
+
+      <div class="form-status form-status--info mt-4" data-strategist-note hidden>
+        <p><strong>This is handled by our sister business, {sisters.strategist.name}.</strong></p>
+        <p class="small">You can send your inquiry here and we’ll pass it on, or contact them directly on <ExtLink class="link" href={sisters.strategist.url} dest="strategist">{sisters.strategist.label}</ExtLink>.</p>
+      </div>
+      <div class="form-status form-status--info mt-4" data-foundation-note hidden>
+        <p><strong>Mel Milap Foundation is a separately governed nonprofit.</strong></p>
+        <p class="small">Programmes, volunteering, partnerships and donations are handled on the Foundation’s official website. Donation and payment details are published only there.</p>
+        <p><ExtLink class="btn btn--teal" href={sisters.foundation.url} dest="foundation">Visit Mel Milap Foundation</ExtLink></p>
+      </div>
+
+      <div class="field mt-5" data-message-field>
+        <label for="f-message">What would you like to improve?</label>
+        <textarea id="f-message" name="message" required minlength="20" maxlength="4000" aria-describedby="h-message e-message"></textarea>
+        <p class="hint" id="h-message">A few lines on the process, the systems you use today and your timeline are enough.</p>
+        <p class="error" id="e-message" data-error-for="message"></p>
+      </div>
+
+      <div class="hp" aria-hidden="true">
+        <label for="f-website">Leave this field empty</label>
+        <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+      <input type="hidden" name="route" value="technologies" data-route-input />
+      <input type="hidden" name="page" value="" data-page-input />
+
+      {env.turnstileSiteKey && <div class="cf-turnstile mt-5" data-sitekey={env.turnstileSiteKey} data-theme="light"></div>}
+
+      <p class="small muted mt-5">We use these details only to respond to your inquiry. Please do not include confidential financial or personal information in this form.</p>
+
+      <div class="btn-row mt-5">
+        <button type="submit" class="btn btn--teal" data-submit>
+          <span data-submit-label>Send inquiry</span> <Arrow />
+        </button>
+      </div>
+    </fieldset>
+  </form>
+
+  <div class="form-status form-status--error mt-5" role="alert" data-error hidden tabindex="-1">
+    <p><strong data-error-title>We couldn’t send your inquiry.</strong></p>
+    <p class="small" data-error-text>Please check your connection and try again. If the problem continues, please email us.</p>
+  </div>
+  <div class="form-status form-status--success" role="status" data-success hidden tabindex="-1">
+    <p class="h3">Thank you — your inquiry has been received.</p>
+    <p data-success-text>It has been sent to the right team, who will reply by email.</p>
+    <p><a class="link" href="/services/">Keep exploring our services <Arrow /></a></p>
+  </div>
+</div>
+
+{env.turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+
+<style>
+  .cform__fs { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .cform__fs:disabled { opacity: 0.55; }
+  .cform form + .form-status, .cform > .form-status:first-child { margin-bottom: var(--space-5); }
+  [data-submit][aria-busy='true'] { pointer-events: none; opacity: 0.85; }
+</style>
+
+<script>
+  import { track } from '../lib/analytics';
+
+  const ROUTE_NAMES: Record<string, string> = {
+    technologies: 'the Smarkitals Technologies team',
+    strategist: 'Smarkitals Strategist LLP, our sister business',
+    foundation: 'Mel Milap Foundation',
+  };
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const PHONE_RE = /^[+()\-\s\d]{7,30}$/;
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-cform]')) {
+    const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+    const endpoint = root.dataset.endpoint;
+    const select = form.querySelector<HTMLSelectElement>('#f-interest')!;
+    const hint = form.querySelector<HTMLElement>('[data-route-hint]')!;
+    const routeInput = form.querySelector<HTMLInputElement>('[data-route-input]')!;
+    const fNote = form.querySelector<HTMLElement>('[data-foundation-note]')!;
+    const sNote = form.querySelector<HTMLElement>('[data-strategist-note]')!;
+    const msgField = form.querySelector<HTMLElement>('[data-message-field]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
+    const errBox = root.querySelector<HTMLElement>('[data-error]')!;
+    const okBox = root.querySelector<HTMLElement>('[data-success]')!;
+    form.querySelector<HTMLInputElement>('[data-page-input]')!.value = location.pathname;
+    const startedAt = Date.now();
+
+    // Prefill from ?interest=slug
+    const pre = new URLSearchParams(location.search).get('interest');
+    if (pre && Array.from(select.options).some((o) => o.value === pre)) select.value = pre;
+
+    const updateRoute = () => {
+      const opt = select.selectedOptions[0];
+      const route = opt?.dataset.route || 'technologies';
+      routeInput.value = route;
+      const blocked = route === 'foundation';
+      fNote.hidden = !blocked;
+      sNote.hidden = route !== 'strategist';
+      msgField.hidden = blocked;
+      submit.hidden = blocked;
+      hint.textContent = !opt?.value
+        ? 'Choose the closest match; we’ll take it from there.'
+        : blocked
+          ? 'Foundation inquiries are handled on its official website.'
+          : `This inquiry will go to ${ROUTE_NAMES[route]}.`;
+      if (opt?.value) track('Interest selected', { interest: opt.value, route });
+    };
+    select.addEventListener('change', updateRoute);
+    updateRoute();
+
+    const setError = (name: string, msg: string) => {
+      const el = form.elements.namedItem(name) as HTMLInputElement | null;
+      const out = form.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+      if (el) el.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      if (out) out.textContent = msg;
+    };
+
+    const validate = () => {
+      const v = (n: string) => ((form.elements.namedItem(n) as HTMLInputElement)?.value || '').trim();
+      const errors: [string, string][] = [];
+      if (!v('name')) errors.push(['name', 'Please enter your name.']);
+      if (!v('email')) errors.push(['email', 'Please enter your email address.']);
+      else if (!EMAIL_RE.test(v('email'))) errors.push(['email', 'Please enter a valid email address, like name@company.com.']);
+      if (v('phone') && !PHONE_RE.test(v('phone'))) errors.push(['phone', 'Please enter a valid phone number, or leave this blank.']);
+      if (!v('organisation')) errors.push(['organisation', 'Please enter your organisation’s name.']);
+      if (!v('interest')) errors.push(['interest', 'Please choose the service or solution closest to your need.']);
+      if (v('message').length < 20) errors.push(['message', 'Please tell us a little more (at least 20 characters).']);
+      ['name', 'email', 'phone', 'organisation', 'interest', 'message'].forEach((n) => setError(n, ''));
+      errors.forEach(([n, m]) => setError(n, m));
+      return errors;
+    };
+
+    // Re-validate a field once it has been flagged
+    form.addEventListener('input', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.getAttribute('aria-invalid') === 'true') {
+        const errs = validate();
+        if (!errs.some(([n]) => n === t.name)) setError(t.name, '');
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errBox.hidden = true;
+      if (!endpoint) return;
+      const errors = validate();
+      if (errors.length) {
+        (form.elements.namedItem(errors[0][0]) as HTMLElement)?.focus();
+        return;
+      }
+      const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+      // Honeypot or implausibly fast submission: silently stop.
+      if (data.website || Date.now() - startedAt < 2500) {
+        errBox.hidden = false;
+        errBox.querySelector('[data-error-text]')!.textContent = 'Please wait a moment and try again.';
+        return;
+      }
+      data.elapsedMs = String(Date.now() - startedAt);
+      const tsToken = (form.querySelector('[name="cf-turnstile-response"]') as HTMLInputElement | null)?.value;
+      if (tsToken) data.turnstileToken = tsToken;
+
+      submit.setAttribute('aria-busy', 'true');
+      submitLabel.textContent = 'Sending…';
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(data),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok || body.ok !== true) throw new Error(body.error || 'not_delivered');
+        // Success is shown only after the endpoint confirms delivery.
+        form.hidden = true;
+        okBox.hidden = false;
+        const name = ROUTE_NAMES[data.route] || ROUTE_NAMES.technologies;
+        okBox.querySelector("[data-success-text]")!.textContent = `It has been sent to ${name}, who will reply by email.`;
+        okBox.focus();
+        track('Inquiry sent', { route: data.route, interest: data.interest });
+      } catch (err) {
+        errBox.hidden = false;
+        const code = (err as Error).message;
+        errBox.querySelector('[data-error-text]')!.textContent =
+          code === 'validation'
+            ? 'Some details look incomplete. Please check the form and try again.'
+            : 'Your inquiry was not delivered. Please try again in a moment. If the problem continues, please email us.';
+        errBox.focus();
+      } finally {
+        submit.removeAttribute('aria-busy');
+        submitLabel.textContent = 'Send inquiry';
+      }
+    });
+  }
+</script>

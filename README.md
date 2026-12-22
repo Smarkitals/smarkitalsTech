@@ -1,36 +1,94 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# smarkitalstech.com
 
-## Getting Started
+Website for **Smarkitals Technologies India Pvt. Ltd.**, built with Astro as a static site.
+It shares the Smarkitals Group design system (type, spacing, components) with a cobalt
+Technologies accent, and replaces the previous single-page site.
 
-First, run the development server:
+## Pages
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Home: positioning, problems we fix, services, Merceton, process, benefits, leadership |
+| `/services/` and `/services/<slug>/` | Seven services (the five from the previous site, plus ERP and product delivery) |
+| `/products/` and `/products/merceton/` | Software products; only confirmed Merceton features are listed |
+| `/approach/` | Six-step process, ways to engage, principles, working with Smarkitals Strategist |
+| `/about/` | Company, leadership, Smarkitals Group sister businesses |
+| `/contact/` | Inquiry form (prefilled with `?interest=<slug>`) and email |
+| `/privacy/`, `/terms/` | Holding pages until approved policy text is added (noindex, not in sitemap) |
+| `/404.html`, `/sitemap.xml`, `/robots.txt` | |
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:4321
+npm run build      # builds to dist/ and runs scripts/verify-build.mjs
+npm run preview
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`npm run build` fails if a page has more or fewer than one H1, a duplicate title or
+description, a non-self canonical, invalid JSON-LD, an image without alt or dimensions, a
+broken internal link, or a sitemap entry that doesn't exist.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Editing content
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Everything visitors read lives in `src/content/`:
 
-## Learn More
+- `site.ts` — company name, disclosure, **contact email/phone/address**, social links, sister-site URLs
+- `services.ts` — every service page (copy, deliverables, steps, FAQs, metadata). `status: 'draft'` hides one everywhere
+- `products.ts` — Merceton and draft products. Only `published` features are shown
+- `process.ts` — the six-step process and the benefits list
+- `team.ts` — leadership; keep in step with smarkitalsgroup.com/leadership/
+- `policies.ts` — paste approved policy HTML into `body` and set `status: 'published'`
 
-To learn more about Next.js, take a look at the following resources:
+Share image: `npm run og` regenerates `public/og/default.png`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploying (Cloudflare Pages recommended)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Build command `npm run build`, output directory `dist`
+- Indexing: Vercel production deployments are indexable automatically; previews are not. Set `PUBLIC_ALLOW_INDEXING=false` to keep production out of search, or `true` on other hosts.
+- On Vercel, redirects and headers come from `vercel.json` (`public/_redirects` and `public/_headers` are for Cloudflare/Netlify). `functions/api/inquiry.js` is a Cloudflare function and must be ported before the form is switched on there.
+- See `.env.example` for every setting.
 
-## Deploy on Vercel
+### Inquiry form
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The form is switched off until `PUBLIC_INQUIRY_ENDPOINT` is set; until then the contact page
+shows the email address. To switch it on with the included Pages Function
+(`functions/api/inquiry.js`, sends via Resend):
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Set `PUBLIC_INQUIRY_ENDPOINT=/api/inquiry`
+2. Set server-side variables: `RESEND_API_KEY`, `INQUIRY_FROM`, `INQUIRY_TO_TECHNOLOGIES`,
+   optionally `INQUIRY_TO_STRATEGIST`, `TURNSTILE_SECRET_KEY` (+ `PUBLIC_TURNSTILE_SITE_KEY`), and `ALLOWED_ORIGIN=https://smarkitalstech.com`
+3. The site shows success only when the function returns `{ ok: true }`.
+
+Mel Milap Foundation inquiries are never sent through this form; visitors are sent to its official website.
+
+### Analytics (optional)
+
+Set `PUBLIC_ANALYTICS_PROVIDER` to `plausible` or `ga4` with its script/ID. Events: inquiry
+sent, interest selected and outbound visits to sister sites. No names, emails or message text are ever sent.
+
+### Redirects
+
+`public/_redirects` maps likely legacy paths. The old site used `#anchors` only, which need no redirects.
+
+### Search Console
+
+Set `PUBLIC_GSC_VERIFICATION` to the verification token, deploy, verify, then submit `https://smarkitalstech.com/sitemap.xml`.
+
+## SEO, AEO and GEO
+
+All settings are in `seo` in `src/content/site.ts`.
+
+- **Meta tags (every page):** title, description, canonical, robots/googlebot/bingbot, hreflang `en-IN` + `x-default`,
+  author/publisher, Open Graph (incl. image type, alt, updated time), Twitter card, theme colour, web manifest.
+- **Geo tags:** `geo.region=IN` now. Add `seo.geo.placename` and `seo.geo.position` once the office address is confirmed;
+  `geo.placename`, `geo.position` and `ICBM` then appear automatically, and the address goes into the schema via `contacts.address`.
+- **Structured data:** Organization (with knowsAbout, offer catalogue, contact point), WebSite, a typed WebPage on every page
+  (AboutPage, ContactPage, CollectionPage, ItemPage) with `dateModified`, BreadcrumbList, Service (with audience),
+  SoftwareApplication for Merceton, FAQPage (home, services, Merceton) and Person (About).
+- **Answer engines (AEO):** a homepage FAQ with self-contained answers, and an "at a glance" summary at the top of every service page.
+- **Generative engines (GEO):** `/llms.txt` (summary) and `/llms-full.txt` (full content as Markdown), generated from the same
+  content files, and named AI crawlers explicitly allowed in the production robots.txt (`seo.aiCrawlers`).
+- **Freshness:** update `seo.updated` when content changes; it feeds `dateModified`, sitemap `<lastmod>` and "Last updated".
+- **Verification:** `PUBLIC_GSC_VERIFICATION` (Google) and `PUBLIC_BING_VERIFICATION` (Bing, which also feeds Copilot and ChatGPT search).

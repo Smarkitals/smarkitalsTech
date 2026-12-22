@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import InquiryCTA from '../../components/InquiryCTA.astro';
+import Arrow from '../../components/Arrow.astro';
+import { publishedProducts } from '../../content/products';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Products', href: '/products/' }];
+---
+<BaseLayout
+  title="Software Products | Smarkitals Technologies"
+  description="Software products from Smarkitals Technologies, led by Merceton, an e-commerce platform covering storefronts, order workflows, invoicing and business ledgers."
+  breadcrumbs={crumbs}
+  pageType="CollectionPage"
+>
+  <PageHero crumbs={crumbs} eyebrow="Products" title="Software built from the problems we fix for clients." lede="Our products come from the same operating problems our implementation teams see every day. Each one is listed here once it is available." art="orbit" />
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="prods">
+        {publishedProducts.map((p) => (
+          <article class="card card--link prod reveal">
+            <span class="chip chip--live">Available</span>
+            <h2 class="h2"><a class="card__cover" href={`/products/${p.slug}/`}>{p.name}</a></h2>
+            <p class="lede">{p.summary}</p>
+            <ul class="prod__feats">{p.features.filter((f) => f.status === 'published').map((f) => <li>{f.title}</li>)}</ul>
+            <p class="card__foot"><span class="link" aria-hidden="true">Explore {p.name} <Arrow /></span></p>
+          </article>
+        ))}
+        <aside class="panel panel--soft stack prods__more">
+          <p class="eyebrow">In development</p>
+          <h2 class="h3">More products are on the way.</h2>
+          <p class="muted">We list new products here only once they are available. If you are looking for software for a specific need, tell us about it; we will tell you what we can offer today.</p>
+          <a class="link" href="/contact/?interest=assessment">Tell us what you need <Arrow /></a>
+        </aside>
+      </div>
+    </div>
+  </section>
+  <InquiryCTA title="Want to see a product in action?" text="Tell us about your business and how you sell today. We’ll arrange a walkthrough focused on your workflows." label="Ask for a walkthrough" interest="merceton" />
+</BaseLayout>
+<style>
+  .prods { display: grid; gap: var(--space-5); }
+  @media (min-width: 960px) { .prods { grid-template-columns: 1.6fr 1fr; align-items: start; } }
+  .prod { gap: var(--space-4); padding: var(--space-7); }
+  .prod .chip { justify-self: start; align-self: flex-start; }
+  .prod__feats { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .prod__feats li { padding: 0.35em 0.85em; border-radius: 999px; border: 1px solid var(--line-strong); font-size: 0.9rem; font-weight: 500; }
+</style>

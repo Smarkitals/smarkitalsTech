@@ -1,0 +1,165 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site, seo, SITE_URL, ORG_ID } from '../content/site';
+import { absUrl, env, organisationGraph, breadcrumbLd, type Crumb } from '../lib/seo';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Path of this page; used for the self-referencing canonical. Defaults to the current URL. */
+  canonical?: string;
+  /** Force noindex for this page (drafts, holding pages, 404). */
+  noindex?: boolean;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  breadcrumbs?: Crumb[];
+  jsonLd?: object[];
+  /** Adds the full organisation graph (homepage, about, companies). */
+  orgGraph?: boolean;
+  bodyClass?: string;
+  /** schema.org WebPage subtype for this page (AEO/GEO page classification). */
+  pageType?: 'WebPage' | 'AboutPage' | 'ContactPage' | 'CollectionPage' | 'ItemPage' | 'FAQPage';
+  /** ISO date this page's content last changed. Defaults to seo.updated. */
+  modified?: string;
+}
+
+const {
+  title,
+  description,
+  canonical = Astro.url.pathname,
+  noindex = false,
+  ogImage = site.defaultOgImage,
+  ogType = 'website',
+  breadcrumbs,
+  jsonLd = [],
+  orgGraph = false,
+  bodyClass,
+  pageType = 'WebPage',
+  modified = seo.updated,
+} = Astro.props;
+
+const canonicalUrl = absUrl(canonical);
+const indexable = env.allowIndexing && !noindex;
+const robots = indexable ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' : 'noindex, nofollow';
+const ogImageUrl = absUrl(ogImage);
+const hasCrumbs = !!breadcrumbs && breadcrumbs.length > 1;
+// Every page describes itself (type, topic, publisher, freshness) for search and answer engines.
+const webPage = {
+  '@context': 'https://schema.org',
+  '@type': pageType,
+  '@id': canonicalUrl + '#webpage',
+  url: canonicalUrl,
+  name: title,
+  description,
+  inLanguage: 'en-IN',
+  isPartOf: { '@id': SITE_URL + '/#website' },
+  about: { '@id': ORG_ID },
+  publisher: { '@id': ORG_ID },
+  dateModified: modified,
+  primaryImageOfPage: { '@type': 'ImageObject', url: ogImageUrl, width: 1200, height: 630 },
+  ...(hasCrumbs ? { breadcrumb: { '@id': canonicalUrl + '#breadcrumb' } } : {}),
+};
+const ld = [
+  ...(orgGraph ? [organisationGraph()] : []),
+  ...(noindex ? [] : [webPage]),
+  ...(hasCrumbs ? [{ ...breadcrumbLd(breadcrumbs!), '@id': canonicalUrl + '#breadcrumb' }] : []),
+  ...jsonLd,
+];
+const analytics = env.analyticsProvider;
+---
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta name="robots" content={robots} />
+    <meta name="googlebot" content={robots} />
+    <meta name="bingbot" content={robots} />
+    {env.gscVerification && <meta name="google-site-verification" content={env.gscVerification} />}
+    {env.bingVerification && <meta name="msvalidate.01" content={env.bingVerification} />}
+    <link rel="alternate" hreflang="en-IN" href={canonicalUrl} />
+    <link rel="alternate" hreflang="x-default" href={canonicalUrl} />
+    <meta name="author" content={site.legalName} />
+    <meta name="publisher" content={site.legalName} />
+    <meta name="application-name" content={site.name} />
+    <meta name="apple-mobile-web-app-title" content={site.name} />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f3f5f9" />
+    <meta name="geo.region" content={seo.geo.region} />
+    {seo.geo.placename && <meta name="geo.placename" content={seo.geo.placename} />}
+    {seo.geo.position && <meta name="geo.position" content={`${seo.geo.position.lat};${seo.geo.position.lng}`} />}
+    {seo.geo.position && <meta name="ICBM" content={`${seo.geo.position.lat}, ${seo.geo.position.lng}`} />}
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Site summary for AI assistants" />
+
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={site.locale} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:secure_url" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="Smarkitals Technologies — software, automation and systems for growing businesses" />
+    <meta property="og:updated_time" content={`${modified}T00:00:00+05:30`} />
+    {ogType === 'article' && <meta property="article:modified_time" content={`${modified}T00:00:00+05:30`} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content="Smarkitals Technologies — software, automation and systems for growing businesses" />
+    {seo.twitter && <meta name="twitter:site" content={seo.twitter} />}
+
+    <script is:inline>
+      // Progressive enhancement flag. If the enhancement bundle fails to start within 3s,
+      // remove the flag so nothing stays hidden.
+      document.documentElement.classList.add('js');
+      setTimeout(function () { if (!window.__siteReady) document.documentElement.classList.remove('js'); }, 3000);
+    </script>
+
+    {ld.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
+
+    {analytics === 'plausible' && env.analyticsScript && (
+      <script defer data-domain={env.analyticsDomain} src={env.analyticsScript}></script>
+    )}
+    {analytics === 'ga4' && env.ga4Id && (
+      <Fragment>
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${env.ga4Id}`}></script>
+        <script is:inline define:vars={{ id: env.ga4Id }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          window.gtag = gtag; gtag('js', new Date()); gtag('config', id, { anonymize_ip: true });
+        </script>
+      </Fragment>
+    )}
+    <slot name="head" />
+  </head>
+  <body class={bodyClass} data-analytics={analytics || undefined}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

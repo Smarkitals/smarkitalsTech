@@ -1,0 +1,18 @@
+---
+/**
+ * External link to a dedicated website. Always labelled as external, opens in a new tab,
+ * and is tracked as an outbound visit (no personal data).
+ */
+interface Props {
+  href: string;
+  class?: string;
+  /** Short identifier used in analytics: strategist | technologies | foundation */
+  dest?: string;
+}
+const { href, class: cls, dest } = Astro.props;
+---
+<a href={href} class={cls} target="_blank" rel="noopener" data-outbound={dest ?? new URL(href).hostname}>
+  <slot />
+  <svg class="ext-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3H3.5A1.5 1.5 0 0 0 2 4.5v8A1.5 1.5 0 0 0 3.5 14h8a1.5 1.5 0 0 0 1.5-1.5V10M9 2h5v5M14 2 7 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span class="sr-only">(external website, opens in a new tab)</span>
+</a>

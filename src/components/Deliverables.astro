@@ -1,0 +1,27 @@
+---
+import type { TitledText } from '../content/types';
+interface Props { items: (TitledText | string)[]; title?: string; intro?: string }
+const { items, title = 'What you receive', intro } = Astro.props;
+---
+<section aria-labelledby="deliv-h">
+  <h2 id="deliv-h" class="h2">{title}</h2>
+  {intro && <p class="lede mt-4">{intro}</p>}
+  <ul class="deliv">
+    {items.map((d, i) => (
+      <li class="deliv__item reveal" style={`--i:${i % 6}`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="deliv__icon"><path d="M7 3h7l5 5v13H7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v5h5M10 13h6M10 17h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        {typeof d === 'string' ? <span class="deliv__t">{d}</span> : (
+          <div><span class="deliv__t">{d.title}</span><p class="muted small">{d.text}</p></div>
+        )}
+      </li>
+    ))}
+  </ul>
+</section>
+<style>
+  .deliv { list-style: none; display: grid; gap: 1px; margin-top: var(--space-6); background: var(--line); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
+  @media (min-width: 720px) { .deliv { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 720px) { .deliv__item:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+  .deliv__item { display: grid; grid-template-columns: auto 1fr; gap: var(--space-4); padding: var(--space-5); background: var(--paper); align-items: start; }
+  .deliv__icon { width: 26px; height: 26px; color: var(--accent, var(--teal)); }
+  .deliv__t { font-weight: 600; display: block; margin-bottom: 0.2rem; }
+</style>

@@ -1,0 +1,35 @@
+---
+import Arrow from './Arrow.astro';
+import { contacts } from '../content/site';
+interface Props { title?: string; text?: string; interest?: string; label?: string }
+const {
+  title = 'Tell us where the work gets stuck.',
+  text = 'Describe the process, the systems you use and what you would like to change. We’ll reply with a short call to understand the context before proposing anything.',
+  interest,
+  label = 'Book a discovery call',
+} = Astro.props;
+const href = interest ? `/contact/?interest=${encodeURIComponent(interest)}` : '/contact/';
+---
+<section class="cta">
+  <div class="wrap cta__inner">
+    <div class="stack">
+      <h2 class="h2">{title}</h2>
+      <p class="lede">{text}</p>
+    </div>
+    <div class="cta__actions">
+      <a href={href} class="btn btn--light">{label} <Arrow /></a>
+      {contacts.email && <a class="cta__mail" href={`mailto:${contacts.email}`}>or email {contacts.email}</a>}
+      <slot />
+    </div>
+  </div>
+</section>
+<style>
+  .cta { padding-block: var(--space-8); position: relative; overflow: hidden; background: #061f30; color: var(--ivory); }
+  .cta .lede { color: #b9c6d6; }
+  .cta::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(169, 193, 245, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(169, 193, 245, 0.07) 1px, transparent 1px); background-size: 48px 48px; mask-image: linear-gradient(90deg, transparent, #000 60%); }
+  .cta__inner { display: grid; gap: var(--space-6); position: relative; z-index: 1; }
+  .cta__actions { display: grid; gap: var(--space-3); justify-items: start; }
+  .cta__mail { color: #b9c6d6; font-size: 0.92rem; text-underline-offset: 3px; }
+  .cta__mail:hover { color: var(--ivory); }
+  @media (min-width: 900px) { .cta__inner { grid-template-columns: 1.6fr 1fr; align-items: end; } .cta__actions { justify-items: end; } }
+</style>

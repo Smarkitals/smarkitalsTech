@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Arrow from '../components/Arrow.astro';
+import { policies } from '../content/policies';
+
+export function getStaticPaths() {
+  return policies.map((p) => ({ params: { policy: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: (typeof policies)[number] };
+const published = p.status === 'published' && p.body.trim().length > 0;
+const crumbs = [{ name: 'Home', href: '/' }, { name: p.title, href: `/${p.slug}/` }];
+---
+<BaseLayout title={`${p.title} | Smarkitals Technologies`} description={p.description} breadcrumbs={crumbs} noindex={!published}>
+  <PageHero crumbs={crumbs} eyebrow="Policy" title={p.title} art="none">
+    {published && p.effectiveDate && <p class="small muted">Effective {p.effectiveDate}</p>}
+  </PageHero>
+  <section class="section section--paper">
+    <div class="wrap-narrow">
+      {published ? (
+        <div class="prose" set:html={p.body} />
+      ) : (
+        <div class="notice stack">
+          <p><strong>This policy is being finalised.</strong></p>
+          <p class="muted">The approved {p.title.toLowerCase()} will be published here. If you have a question in the meantime, please get in touch.</p>
+          <a class="link" href="/contact/">Contact us <Arrow /></a>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

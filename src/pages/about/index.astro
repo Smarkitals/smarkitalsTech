@@ -1,0 +1,123 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import InquiryCTA from '../../components/InquiryCTA.astro';
+import Portrait from '../../components/Portrait.astro';
+import ExtLink from '../../components/ExtLink.astro';
+import Logo from '../../components/Logo.astro';
+import MmfLogo from '../../components/MmfLogo.astro';
+import { publishedTeam } from '../../content/team';
+import { site, sisters, groupLinks, contacts } from '../../content/site';
+import { personLd } from '../../lib/seo';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'About', href: '/about/' }];
+const ld = publishedTeam.length
+  ? [personLd(publishedTeam.map((m) => ({ id: m.id, name: m.name, titles: [m.title, ...m.otherTitles], image: m.portrait ? `${m.portrait.src}.jpg` : undefined })))]
+  : [];
+---
+<BaseLayout
+  title="About Smarkitals Technologies India Pvt. Ltd."
+  description="Smarkitals Technologies is the software, automation and technology company of Smarkitals Group. Meet its leadership and see how it works with its sister businesses."
+  breadcrumbs={crumbs}
+  jsonLd={ld}
+  orgGraph
+  pageType="AboutPage"
+>
+  <PageHero crumbs={crumbs} eyebrow="About us" title="We make automation simple, and make it pay." lede="Smarkitals Technologies helps businesses streamline workflows, cut manual work and scale with systems built around how they actually operate." art="orbit" />
+
+  <section class="section section--paper">
+    <div class="wrap split">
+      <div class="stack">
+        <p class="eyebrow">Who we are</p>
+        <h2 class="h2">A technology company that starts with the numbers.</h2>
+      </div>
+      <div class="stack-lg">
+        <div class="prose">
+          <p>{site.legalName} is the technology business of Smarkitals Group. We design, build and implement the systems growing businesses run on: workflow automation, inventory and procurement, finance automation and controls, business intelligence, CRM and portals, and ERP.</p>
+          <p>We also build software products. The first is Merceton, an e-commerce platform that keeps storefronts, orders, invoices and ledgers together.</p>
+          <p>What makes us different is where we start. Our work grew out of finance and operations, so every project begins with the process and its cost: where time is lost, where errors creep in and where cash is tied up. Technology is chosen to fix that, not the other way round.</p>
+        </div>
+        <dl class="facts">
+          <div><dt>Legal name</dt><dd>{site.legalName}</dd></div>
+          <div><dt>Part of</dt><dd><ExtLink class="link" href={sisters.group.url} dest="group">Smarkitals Group</ExtLink></dd></div>
+          {contacts.email && <div><dt>Email</dt><dd><a class="link" href={`mailto:${contacts.email}`}>{contacts.email}</a></dd></div>}
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  {publishedTeam.length > 0 && (
+    <section class="section" aria-labelledby="lead-h">
+      <div class="wrap">
+        <div class="section-head section-head--row">
+          <div class="stack">
+            <p class="eyebrow">Leadership</p>
+            <h2 id="lead-h" class="h2">Who leads Smarkitals Technologies</h2>
+          </div>
+          <ExtLink class="link" href={groupLinks.leadership} dest="group">Group leadership on smarkitalsgroup.com</ExtLink>
+        </div>
+        <div class="leaders">
+          {publishedTeam.map((m, i) => (
+            <article class="leader reveal" id={m.id} style={`--i:${i}`}>
+              {m.portrait && <Portrait p={m.portrait} class="leader__img" />}
+              <div class="stack">
+                <h3 class="h2 leader__name">{m.name}</h3>
+                <ul class="leader__titles">
+                  <li class="leader__main">{m.title}</li>
+                  {m.otherTitles.map((t) => <li>{t}</li>)}
+                </ul>
+                <p class="muted">{m.bio}</p>
+                {m.links.length > 0 && <p class="btn-row">{m.links.map((l) => <ExtLink class="link" href={l.href}>{l.label}</ExtLink>)}</p>}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section section--paper" aria-labelledby="grp-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Smarkitals Group</p>
+        <h2 id="grp-h" class="h2">Part of a group that covers advice, operations and technology.</h2>
+        <p class="lede">Smarkitals Group is an umbrella brand for businesses that work together when a client needs both advice and systems. Each contracts and delivers in its own name.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <Logo name="group" height={34} alt="Smarkitals Group" />
+          <p class="muted">The group story, the full capability catalogue and solutions that draw on both businesses.</p>
+          <p class="card__foot"><ExtLink class="link" href={sisters.group.url} dest="group">{sisters.group.label}</ExtLink></p>
+        </article>
+        <article class="card">
+          <Logo name="strategist" height={34} alt="Smarkitals Strategist" />
+          <p class="muted">{sisters.strategist.name}: business advisory, management consulting and managed services.</p>
+          <p class="card__foot"><ExtLink class="link" href={sisters.strategist.url} dest="strategist">{sisters.strategist.label}</ExtLink></p>
+        </article>
+        <article class="card">
+          <MmfLogo variant="icon-round" height={40} alt="Mel Milap Foundation" />
+          <p class="muted">The group’s social impact initiative, a separately governed nonprofit working in education, meals and nutrition, and animal welfare.</p>
+          <p class="card__foot"><ExtLink class="link" href={sisters.foundation.url} dest="foundation">Visit Mel Milap Foundation</ExtLink></p>
+        </article>
+      </div>
+      <p class="mt-6"><ExtLink class="link" href={groupLinks.profile} dest="group">Our profile on smarkitalsgroup.com</ExtLink></p>
+    </div>
+  </section>
+
+  <InquiryCTA />
+</BaseLayout>
+<style>
+  .facts { display: grid; gap: var(--space-3); margin: 0; padding: var(--space-5); border-radius: var(--radius); background: var(--ivory); }
+  .facts div { display: grid; gap: 0.1rem; }
+  @media (min-width: 600px) { .facts div { grid-template-columns: 9rem 1fr; } }
+  .facts dt { font-weight: 600; font-size: 0.9rem; color: var(--slate); }
+  .facts dd { margin: 0; }
+  .leaders { display: grid; gap: var(--space-6); }
+  @media (min-width: 1000px) { .leaders { grid-template-columns: 1fr 1fr; } }
+  .leader { display: grid; gap: var(--space-5); padding: var(--space-6); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); scroll-margin-top: calc(var(--header-h) + 24px); }
+  @media (min-width: 600px) { .leader { grid-template-columns: 180px 1fr; align-items: start; } }
+  .leader :global(.leader__img) { width: 100%; max-width: 220px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); }
+  .leader__name { font-size: var(--step-2); }
+  .leader__titles { list-style: none; display: grid; gap: 0.2rem; font-size: 0.92rem; color: var(--slate); }
+  .leader__main { color: var(--teal); font-weight: 600; }
+  .card :global(img) { width: auto; }
+</style>

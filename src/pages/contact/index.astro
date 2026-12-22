@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import ExtLink from '../../components/ExtLink.astro';
+import { contacts, sisters, site } from '../../content/site';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Contact', href: '/contact/' }];
+const next = [
+  { t: 'We read your note', d: 'A member of the team who works on that kind of problem reviews it.' },
+  { t: 'A short discovery call', d: 'Usually 30–45 minutes to understand the process, systems and goals.' },
+  { t: 'A clear next step', d: 'An assessment, a proposal, or an honest view that you don’t need us.' },
+];
+---
+<BaseLayout
+  title="Contact Smarkitals Technologies | Book a Discovery Call"
+  description="Tell Smarkitals Technologies about the process, systems or product you want to improve, and book a discovery call about automation, ERP, BI or Merceton."
+  breadcrumbs={crumbs}
+  pageType="ContactPage"
+>
+  <PageHero crumbs={crumbs} eyebrow="Contact" title="Tell us where the work gets stuck." lede="Choose the service or product closest to your need and add a few lines about your business. We reply to every inquiry." art="none" />
+  <section class="section section--paper">
+    <div class="wrap contact">
+      <div><ContactForm /></div>
+      <aside class="stack-lg" aria-label="Contact details and next steps">
+        {(contacts.email || contacts.phone || contacts.address) && (
+          <div class="box stack">
+            <h2 class="h3">Reach us directly</h2>
+            {contacts.email && <p><a class="link" href={`mailto:${contacts.email}`}>{contacts.email}</a></p>}
+            {contacts.phone && <p><a class="link" href={`tel:${contacts.phone.replace(/\s/g, '')}`}>{contacts.phone}</a></p>}
+            {contacts.address && <address style="font-style:normal">{contacts.address}</address>}
+            <p class="small muted">{site.legalName}</p>
+          </div>
+        )}
+        <div class="stack">
+          <h2 class="h3">What happens next</h2>
+          <ol class="next">
+            {next.map((n, i) => <li><span class="mono">{String(i + 1).padStart(2, '0')}</span><div><strong>{n.t}</strong><p class="small muted">{n.d}</p></div></li>)}
+          </ol>
+        </div>
+        <div class="box box--alt stack">
+          <p class="small"><strong>Looking for accounting, tax or business advisory?</strong> That’s {sisters.strategist.name}: <ExtLink class="link" href={sisters.strategist.url} dest="strategist">{sisters.strategist.label}</ExtLink></p>
+          <p class="small"><strong>Mel Milap Foundation</strong> programmes, volunteering and donations are handled on its <ExtLink class="link" href={sisters.foundation.url} dest="foundation">official website</ExtLink>.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .contact { display: grid; gap: var(--space-8); }
+  @media (min-width: 1000px) { .contact { grid-template-columns: 1.6fr 1fr; align-items: start; } .contact aside { position: sticky; top: calc(var(--header-h) + 24px); } }
+  .box { padding: var(--space-5); border-radius: var(--radius); background: var(--ivory); border-left: 4px solid var(--teal); }
+  .box--alt { border-left-color: var(--line-strong); }
+  .next { list-style: none; display: grid; gap: var(--space-4); }
+  .next li { display: grid; grid-template-columns: auto 1fr; gap: var(--space-4); }
+  .next .mono { color: var(--teal); font-weight: 650; padding-top: 0.15rem; }
+</style>

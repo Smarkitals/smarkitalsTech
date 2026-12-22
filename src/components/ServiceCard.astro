@@ -1,0 +1,21 @@
+---
+import Arrow from './Arrow.astro';
+import type { Service } from '../content/types';
+interface Props { s: Service; i?: number; compact?: boolean }
+const { s, i = 0, compact = false } = Astro.props;
+---
+<article class="card card--link svc reveal" style={`--i:${i % 6}`}>
+  <p class="svc__n mono" aria-hidden="true">{String(s.number).padStart(2, '0')}</p>
+  <h3 class="h3"><a class="card__cover" href={`/services/${s.slug}/`}>{s.title}</a></h3>
+  <p class="muted">{s.summary}</p>
+  {!compact && (
+    <ul class="dashes small">
+      {s.problems.slice(0, 2).map((p) => <li>{p}</li>)}
+    </ul>
+  )}
+  <p class="card__foot"><span class="link" aria-hidden="true">Explore <Arrow /></span></p>
+</article>
+<style>
+  .svc__n { color: var(--teal); font-weight: 600; }
+  .svc .dashes { color: var(--slate); }
+</style>

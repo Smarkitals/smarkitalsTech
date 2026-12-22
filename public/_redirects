@@ -1,0 +1,8 @@
+# Redirect map (Cloudflare Pages / Netlify format): <from> <to> <status>
+# The previous smarkitalstech.com was a single page with #anchors (#about, #process, #benefits),
+# which browsers never send to the server, so they need no rules. Add legacy paths here.
+/services                /services/                    301
+/about-us/               /about/                       301
+/contact-us/             /contact/                     301
+/process/                /approach/                    301
+/merceton/               /products/merceton/           301

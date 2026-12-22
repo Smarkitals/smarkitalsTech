@@ -1,0 +1,152 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Deliverables from '../../components/Deliverables.astro';
+import EngagementSteps from '../../components/EngagementSteps.astro';
+import FAQ from '../../components/FAQ.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import InquiryCTA from '../../components/InquiryCTA.astro';
+import ExtLink from '../../components/ExtLink.astro';
+import Arrow from '../../components/Arrow.astro';
+import { publishedServices, getService } from '../../content/services';
+import { groupLinks, site, seo } from '../../content/site';
+import { serviceLd, faqLd } from '../../lib/seo';
+import type { Service } from '../../content/types';
+
+export function getStaticPaths() {
+  return publishedServices.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+}
+const { s } = Astro.props as { s: Service };
+const path = `/services/${s.slug}/`;
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Services', href: '/services/' }, { name: s.title, href: path }];
+const related = s.related.map(getService).filter(Boolean) as Service[];
+const updated = new Date(seo.updated).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+const timeline = s.steps.filter((t) => t.duration).map((t) => `${t.title}: ${t.duration}`).join(' · ');
+const ld = [serviceLd({ name: s.title, description: s.metaDescription, path, audience: s.audience }), ...(s.faqs.length ? [faqLd(s.faqs)] : [])];
+---
+<BaseLayout title={s.metaTitle} description={s.metaDescription} breadcrumbs={crumbs} jsonLd={ld}>
+  <PageHero crumbs={crumbs} eyebrow={`Service ${String(s.number).padStart(2, '0')}`} title={s.title} lede={s.summary} art="grid">
+    <div class="btn-row">
+      <a class="btn btn--teal" href={`/contact/?interest=${s.slug}`}>Discuss this service <Arrow /></a>
+      <a class="btn btn--ghost" href="#what-we-build">What we build</a>
+    </div>
+    <p class="small muted">Delivered by {site.legalName}</p>
+  </PageHero>
+
+  <section class="section section--tight glance-wrap" aria-labelledby="glance-h">
+    <div class="wrap">
+      <div class="glance">
+        <h2 id="glance-h" class="h3">{s.title} at a glance</h2>
+        <dl class="glance__list">
+          <div><dt>What it is</dt><dd>{s.summary}</dd></div>
+          <div><dt>Best for</dt><dd>{s.audience.join('; ')}.</dd></div>
+          <div><dt>What you receive</dt><dd>{s.deliverables.map((d) => d.title).join(', ')}.</dd></div>
+          <div><dt>Typical timeline</dt><dd>{timeline}</dd></div>
+          <div><dt>Delivered by</dt><dd>{site.legalName}</dd></div>
+        </dl>
+        <p class="small muted">Last updated <time datetime={seo.updated}>{updated}</time></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap split">
+      <div class="stack">
+        <p class="eyebrow">The problem</p>
+        <h2 class="h2">When this is worth fixing</h2>
+      </div>
+      <div class="stack-lg">
+        <p class="lede">{s.intro}</p>
+        <div class="grid-2">
+          <div class="stack">
+            <h3 class="h4">Signs you need it</h3>
+            <ul class="dashes">{s.problems.map((p) => <li>{p}</li>)}</ul>
+          </div>
+          <div class="stack">
+            <h3 class="h4">Who it’s for</h3>
+            <ul class="dashes">{s.audience.map((p) => <li>{p}</li>)}</ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="what-we-build">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">What we build</p>
+        <h2 class="h2">The work we do</h2>
+      </div>
+      <div class="grid-2">
+        {s.build.map((b, i) => (
+          <article class="card reveal" style={`--i:${i % 4}`}>
+            <p class="mono build__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+            <h3 class="h3">{b.title}</h3>
+            <p class="muted">{b.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap"><Deliverables items={s.deliverables} /></div>
+  </section>
+
+  <section class="section section--deep">
+    <div class="wrap split">
+      <div class="stack">
+        <p class="eyebrow">In practice</p>
+        <h2 class="h2">What this can look like</h2>
+        <p class="small muted">Illustrative examples of systems of this kind, not descriptions of specific client projects.</p>
+      </div>
+      <ul class="ex">
+        {s.examples.map((e, i) => <li class="ex__item reveal" style={`--i:${i}`}><span class="chip chip--live">Example</span><p>{e}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap"><EngagementSteps steps={s.steps} /></div>
+  </section>
+
+  {s.faqs.length > 0 && (
+    <section class="section section--paper">
+      <div class="wrap-narrow"><FAQ faqs={s.faqs} /></div>
+    </section>
+  )}
+
+  {related.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head section-head--row">
+          <h2 class="h2">Related services</h2>
+          {(s.groupCapability || s.groupSolution) && (
+            <p class="small muted group-links">On smarkitalsgroup.com:
+              {s.groupCapability && <ExtLink class="link" href={groupLinks.capability(s.groupCapability)} dest="group">capability overview</ExtLink>}
+              {s.groupSolution && <ExtLink class="link" href={groupLinks.solution(s.groupSolution)} dest="group">related group solution</ExtLink>}
+            </p>
+          )}
+        </div>
+        <div class="grid-3">{related.map((r, i) => <ServiceCard s={r} i={i} compact />)}</div>
+      </div>
+    </section>
+  )}
+
+  <InquiryCTA title={`Talk to us about ${s.short.toLowerCase()}.`} interest={s.slug} label="Discuss this service" />
+</BaseLayout>
+<style>
+  .build__n { color: var(--teal); font-weight: 650; }
+  .ex { list-style: none; display: grid; gap: var(--space-3); }
+  .ex__item { display: grid; gap: var(--space-2); justify-items: start; padding: var(--space-5); border: 1px solid rgba(169, 193, 245, 0.2); border-radius: var(--radius); background: rgba(255, 255, 255, 0.03); }
+  .ex__item p { font-size: var(--step-1); color: var(--ivory); }
+  .ex .chip { background: rgba(169, 193, 245, 0.14); color: #c9d6f2; }
+  .glance-wrap { padding-top: 0; }
+  .glance { display: grid; gap: var(--space-4); padding: var(--space-6); border-radius: var(--radius-lg); background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--teal); }
+  .glance__list { display: grid; gap: var(--space-3); margin: 0; }
+  .glance__list div { display: grid; gap: 0.15rem; padding-bottom: var(--space-3); border-bottom: 1px solid var(--line); }
+  @media (min-width: 800px) { .glance__list div { grid-template-columns: 11rem 1fr; gap: var(--space-5); } }
+  .glance__list dt { font-weight: 600; font-size: 0.92rem; }
+  .glance__list dd { margin: 0; color: var(--slate); }
+  .group-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: center; }
+</style>

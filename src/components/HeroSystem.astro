@@ -1,0 +1,68 @@
+---
+/**
+ * Hero illustration: an abstract map of business systems connected by automated flows.
+ * Decorative (aria-hidden); the same idea is described in the hero copy.
+ */
+const nodes = [
+  { id: 'orders', x: 30, y: 40, label: 'Orders', sub: 'Storefront · Sales' },
+  { id: 'stock', x: 30, y: 190, label: 'Inventory', sub: 'Stock · Purchase' },
+  { id: 'people', x: 30, y: 340, label: 'Approvals', sub: 'Rules · Exceptions' },
+  { id: 'erp', x: 215, y: 165, label: 'ERP', sub: 'One source of truth', core: true },
+  { id: 'ledger', x: 400, y: 70, label: 'Ledgers', sub: 'Invoices · Receipts' },
+  { id: 'bi', x: 400, y: 300, label: 'Dashboards', sub: 'Margin · Cash' },
+];
+const flows = [
+  'M170 72 C 200 72, 190 190, 215 200',
+  'M170 222 L 215 222',
+  'M170 372 C 200 372, 190 250, 215 244',
+  'M365 200 C 385 200, 380 102, 400 102',
+  'M365 244 C 385 244, 380 332, 400 332',
+];
+---
+<div class="hsys" aria-hidden="true">
+  <svg viewBox="0 0 540 420" fill="none">
+    <defs>
+      <linearGradient id="hs-core" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d55a8" /><stop offset="1" stop-color="#1b3a78" /></linearGradient>
+    </defs>
+    {flows.map((d) => <path d={d} class="hsys__track" />)}
+    {flows.map((d, i) => <path d={d} class="hsys__flow" style={`--d:${i * 0.45}s`} />)}
+    {nodes.map((n, i) => (
+      <g transform={`translate(${n.x} ${n.y})`}><g class={`hsys__node ${n.core ? 'is-core' : ''}`} style={`--i:${i}`}>
+        <rect width={n.core ? 150 : 140} height={n.core ? 100 : 64} rx="14" fill={n.core ? 'url(#hs-core)' : 'rgba(255,255,255,0.04)'} stroke={n.core ? '#4a7be0' : 'rgba(169,193,245,0.28)'} />
+        <circle cx="18" cy="20" r="4" fill={n.core ? '#f4c303' : '#a9c1f5'} />
+        <text x="30" y="25" class="hsys__label">{n.label}</text>
+        <text x="16" y={n.core ? 52 : 46} class="hsys__sub">{n.sub}</text>
+        {n.core && <text x="16" y="78" class="hsys__sub hsys__sub--dim">Synced · Audited</text>}
+      </g></g>
+    ))}
+  </svg>
+  <div class="hsys__chip hsys__chip--a"><span class="dot"></span>Invoice matched automatically</div>
+  <div class="hsys__chip hsys__chip--b"><span class="dot dot--warn"></span>1 exception for review</div>
+</div>
+<style>
+  .hsys { position: relative; width: 100%; max-width: 560px; margin-inline: auto; }
+  .hsys svg { width: 100%; height: auto; overflow: visible; }
+  .hsys__track { stroke: rgba(169, 193, 245, 0.18); stroke-width: 1.5; }
+  .hsys__flow { stroke: #a9c1f5; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 10 220; stroke-dashoffset: 230; }
+  .hsys__label { font: 600 15px var(--font-sans); fill: #f3f5f9; }
+  .hsys__sub { font: 400 11.5px var(--font-sans); fill: #9fb0c6; letter-spacing: 0.01em; }
+  .hsys__sub--dim { fill: #c9d6f2; }
+  .is-core .hsys__label { font-size: 17px; }
+  .hsys__chip { position: absolute; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.8rem; border-radius: 999px; background: rgba(6, 31, 48, 0.9); border: 1px solid rgba(169, 193, 245, 0.3); color: #e6ecf6; font-size: 0.78rem; font-weight: 500; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); white-space: nowrap; }
+  .hsys__chip--a { right: 2%; top: -4%; }
+  .hsys__chip--b { left: 22%; bottom: -5%; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #2fae7a; box-shadow: 0 0 0 3px rgba(47, 174, 122, 0.22); }
+  .dot--warn { background: #f4c303; box-shadow: 0 0 0 3px rgba(244, 195, 3, 0.22); }
+  @media (prefers-reduced-motion: no-preference) {
+    .hsys__flow { animation: hs-flow 3.2s linear infinite; animation-delay: var(--d); }
+    :global(.js) .hsys__node { opacity: 0; animation: hs-in 0.7s var(--ease-out) forwards; animation-delay: calc(0.25s + var(--i) * 0.08s); }
+    :global(.js) .hsys__chip { opacity: 0; animation: hs-chip 0.6s var(--ease-out) forwards; }
+    :global(.js) .hsys__chip--a { animation-delay: 1s; }
+    :global(.js) .hsys__chip--b { animation-delay: 1.25s; }
+  }
+  @media (prefers-reduced-motion: reduce) { .hsys__flow { stroke-dasharray: none; stroke-dashoffset: 0; opacity: 0.5; } }
+  @keyframes hs-flow { to { stroke-dashoffset: 0; } }
+  @keyframes hs-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; } }
+  @keyframes hs-chip { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @media (max-width: 600px) { .hsys__chip { display: none; } }
+</style>

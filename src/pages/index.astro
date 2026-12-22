@@ -1,0 +1,264 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Arrow from '../components/Arrow.astro';
+import ExtLink from '../components/ExtLink.astro';
+import HeroSystem from '../components/HeroSystem.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import InquiryCTA from '../components/InquiryCTA.astro';
+import Portrait from '../components/Portrait.astro';
+import { publishedServices } from '../content/services';
+import { merceton } from '../content/products';
+import { process, benefits } from '../content/process';
+import { publishedTeam } from '../content/team';
+import { site, sisters } from '../content/site';
+import FAQ from '../components/FAQ.astro';
+import { homeFaqs } from '../content/faqs';
+import { faqLd } from '../lib/seo';
+
+const symptoms = [
+  { q: 'Your team re-types the same data into two or three systems.', s: 'workflow-automation' },
+  { q: 'You can’t say how much cash is tied up in ageing stock.', s: 'supply-chain-inventory-systems' },
+  { q: 'Month-end takes weeks and customers are chased from a spreadsheet.', s: 'finance-systems-controls' },
+  { q: 'Every department brings a different number to the review meeting.', s: 'business-intelligence' },
+];
+const svc = (slug: string) => publishedServices.find((s) => s.slug === slug)!;
+---
+<BaseLayout
+  title="Smarkitals Technologies | Automation, ERP & Business Systems"
+  description={site.description}
+  orgGraph
+  jsonLd={[faqLd(homeFaqs)]}
+>
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow hero__in" style="--i:0">Smarkitals Technologies</p>
+        <h1 class="display hero__in" style="--i:1">We don’t just deliver technology. We deliver <em>profit</em> through smarter systems.</h1>
+        <p class="lede hero__in" style="--i:2">From removing bottlenecks to automating workflows, we design, build and implement the systems that find hidden savings in how your business runs, then help your team adopt them.</p>
+        <div class="btn-row hero__in" style="--i:3">
+          <a href="/contact/" class="btn btn--light">Book a discovery call <Arrow /></a>
+          <a href="/services/" class="btn btn--outline-light">Explore services</a>
+        </div>
+        <p class="hero__group hero__in" style="--i:4">A <ExtLink href={sisters.group.url} dest="group">Smarkitals Group</ExtLink> company</p>
+      </div>
+      <div class="hero__art"><HeroSystem /></div>
+    </div>
+  </section>
+
+  <section class="section section--paper" aria-labelledby="sym-h">
+    <div class="wrap">
+      <div class="section-head section-head--row">
+        <div class="stack">
+          <p class="eyebrow">Sound familiar?</p>
+          <h2 id="sym-h" class="h2">The cost is in the <em>everyday</em> work.</h2>
+        </div>
+        <p class="muted measure">Most operating cost hides in small, repeated tasks and decisions made without the right numbers. These are the problems we’re asked to fix most often.</p>
+      </div>
+      <ul class="sym">
+        {symptoms.map((x, i) => (
+          <li class="sym__item reveal" style={`--i:${i}`}>
+            <p class="sym__q">“{x.q}”</p>
+            <a class="link" href={`/services/${x.s}/`}>{svc(x.s).short} <Arrow /></a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="svc-h">
+    <div class="wrap">
+      <div class="section-head section-head--row">
+        <div class="stack">
+          <p class="eyebrow">Services</p>
+          <h2 id="svc-h" class="h2">Smarter systems for every part of the business.</h2>
+        </div>
+        <a class="link" href="/services/">All services <Arrow /></a>
+      </div>
+      <div class="grid-3">
+        {publishedServices.map((s, i) => <ServiceCard s={s} i={i} compact />)}
+        <article class="card svc-more reveal" style="--i:1">
+          <p class="h3">Not sure where to start?</p>
+          <p class="muted">A short technology assessment shows which change would pay off first, and what it would take.</p>
+          <p class="card__foot"><a class="link" href="/contact/?interest=assessment">Ask for an assessment <Arrow /></a></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper" aria-labelledby="mc-h">
+    <div class="wrap split split--even mc">
+      <div class="stack-lg">
+        <div class="stack">
+          <p class="eyebrow">Our product</p>
+          <h2 id="mc-h" class="h2">{merceton.name}: {merceton.tagline.replace(/\.$/, '')}.</h2>
+          <p class="lede">{merceton.summary}</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="/products/merceton/">Explore Merceton <Arrow /></a>
+          <a class="btn btn--ghost" href="/contact/?interest=merceton">Ask for a walkthrough</a>
+        </div>
+      </div>
+      <ol class="mc__flow" aria-label="What Merceton covers">
+        {merceton.features.filter((f) => f.status === 'published').map((f, i) => (
+          <li class="mc__step reveal" style={`--i:${i}`}>
+            <span class="mc__n mono">{String(i + 1).padStart(2, '0')}</span>
+            <div><p class="h4">{f.title}</p><p class="small muted">{f.text}</p></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="proc-h">
+    <div class="wrap proc">
+      <div class="stack proc__intro">
+        <p class="eyebrow">How we work</p>
+        <h2 id="proc-h" class="h2">Simple, smart and built to <em>scale</em>.</h2>
+        <p class="muted">Six steps, from understanding the problem to improving the system long after launch. You see working software early and test evidence before anything reaches your team.</p>
+        <a class="link" href="/approach/">Our approach in detail <Arrow /></a>
+      </div>
+      <ol class="proc__list">
+        {process.map((p, i) => (
+          <li class="proc__item reveal" style={`--i:${i % 3}`}>
+            <span class="proc__n mono" aria-hidden="true">{p.n}</span>
+            <div>
+              <h3 class="h3">{p.title}</h3>
+              <p class="muted">{p.text}</p>
+              <p class="proc__out small"><span class="sr-only">Output: </span>{p.output}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="ben-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Why it pays</p>
+        <h2 id="ben-h" class="h2">What changes when the system does the <em>routine</em> work.</h2>
+      </div>
+      <ul class="ben">
+        {benefits.map((b, i) => (
+          <li class="ben__item reveal" style={`--i:${i % 3}`}>
+            <h3 class="h3">{b.title}</h3>
+            <p class="muted">{b.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--paper" aria-labelledby="fit-h">
+    <div class="wrap split">
+      <div class="stack">
+        <p class="eyebrow">Business first</p>
+        <h2 id="fit-h" class="h2">Systems that fit how your business actually runs.</h2>
+      </div>
+      <div class="stack-lg">
+        <p class="lede">Technology projects fail most often for business reasons: unclear requirements, processes nobody agreed and data nobody cleaned. We start with the process and the numbers, then choose the technology.</p>
+        <div class="grid-2">
+          <div class="panel panel--soft stack">
+            <p class="h4">Configure, buy or build</p>
+            <p class="small muted">We recommend what fits your process and budget, and say so clearly if a recommendation involves a product in which Smarkitals Group has an interest.</p>
+          </div>
+          <div class="panel panel--soft stack">
+            <p class="h4">Advice when you need it</p>
+            <p class="small muted">Where a project needs costing, controls or process redesign, our sister business <ExtLink class="link" href={sisters.strategist.url} dest="strategist">{sisters.strategist.short}</ExtLink> can support that part under its own engagement.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {publishedTeam.length > 0 && (
+    <section class="section" aria-labelledby="team-h">
+      <div class="wrap">
+        <div class="section-head section-head--row">
+          <div class="stack">
+            <p class="eyebrow">Leadership</p>
+            <h2 id="team-h" class="h2">The people accountable for your project.</h2>
+          </div>
+          <a class="link" href="/about/">About Smarkitals Technologies <Arrow /></a>
+        </div>
+        <div class="team">
+          {publishedTeam.map((m, i) => (
+            <article class="team__card reveal" style={`--i:${i}`}>
+              {m.portrait && <Portrait p={m.portrait} class="team__img" />}
+              <div class="stack">
+                <h3 class="h3">{m.name}</h3>
+                <p class="team__title">{m.title}</p>
+                <p class="small muted">{m.bio}</p>
+                <a class="link small" href={`/about/#${m.id}`}>Read profile <Arrow /></a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section section--paper">
+    <div class="wrap-narrow"><FAQ faqs={homeFaqs} title="Frequently asked questions" /></div>
+  </section>
+
+  <InquiryCTA />
+</BaseLayout>
+
+<style>
+  .hero { position: relative; overflow: hidden; background: #061f30; color: var(--ivory); padding-block: var(--space-8) var(--space-9); }
+  .hero::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(169, 193, 245, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(169, 193, 245, 0.06) 1px, transparent 1px); background-size: 56px 56px; mask-image: radial-gradient(ellipse at 70% 40%, #000 20%, transparent 75%); }
+  .hero::after { content: ''; position: absolute; width: 640px; height: 640px; right: -160px; top: -200px; border-radius: 50%; background: radial-gradient(circle, rgba(45, 85, 168, 0.45), transparent 65%); }
+  .hero__grid { position: relative; z-index: 1; display: grid; gap: var(--space-8); align-items: center; }
+  @media (min-width: 1040px) { .hero__grid { grid-template-columns: 1.1fr 1fr; } }
+  .hero__copy { display: grid; gap: var(--space-5); }
+  .hero .eyebrow { color: #a9c1f5; }
+  .hero .display { font-size: clamp(2.5rem, 1.7rem + 3.4vw, 4.6rem); }
+  .hero .display em { color: #a9c1f5; }
+  .hero .lede { color: #c3cfdf; }
+  .hero__group { font-size: 0.92rem; color: #9fb0c6; }
+  .hero__group :global(a) { color: var(--ivory); text-underline-offset: 3px; display: inline-flex; gap: 0.35em; align-items: center; }
+  .hero__art { min-width: 0; padding-block: var(--space-5); }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Content is visible without JS; the entrance only runs once the enhancement flag is set. */
+    :global(.js) .hero__in { animation: hero-in 0.8s var(--ease-out) both; animation-delay: calc(var(--i) * 90ms); }
+  }
+  @keyframes hero-in { from { opacity: 0.4; transform: translateY(14px); } }
+
+  .sym { list-style: none; display: grid; gap: var(--space-4); }
+  @media (min-width: 720px) { .sym { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1100px) { .sym { grid-template-columns: repeat(4, 1fr); } }
+  .sym__item { display: grid; gap: var(--space-4); align-content: space-between; padding: var(--space-5); border-radius: var(--radius-lg); background: var(--ivory); border: 1px solid var(--line); }
+  .sym__q { font-family: var(--font-serif); font-size: var(--step-2); line-height: 1.2; }
+
+  .svc-more { background: var(--teal-soft); border-color: transparent; }
+
+  .mc { align-items: center; }
+  .mc__flow { list-style: none; display: grid; gap: var(--space-3); position: relative; }
+  .mc__flow::before { content: ''; position: absolute; left: 1.6rem; top: 1.5rem; bottom: 1.5rem; width: 2px; background: linear-gradient(var(--teal), var(--brand-yellow)); opacity: 0.4; }
+  .mc__step { position: relative; display: grid; grid-template-columns: auto 1fr; gap: var(--space-4); align-items: center; padding: var(--space-4) var(--space-5); background: var(--ivory); border: 1px solid var(--line); border-radius: var(--radius); }
+  .mc__n { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; margin-left: -0.15rem; border-radius: 50%; background: var(--ink); color: var(--paper); font-weight: 600; z-index: 1; }
+
+  .proc { display: grid; gap: var(--space-7); }
+  @media (min-width: 1000px) { .proc { grid-template-columns: 1fr 1.7fr; gap: var(--space-8); } .proc__intro { position: sticky; top: calc(var(--header-h) + 32px); align-self: start; } }
+  .proc__list { list-style: none; display: grid; gap: var(--space-4); }
+  @media (min-width: 720px) { .proc__list { grid-template-columns: 1fr 1fr; } }
+  .proc__item { display: grid; grid-template-columns: auto 1fr; gap: var(--space-4); padding: var(--space-5); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .proc__n { color: var(--teal); font-weight: 650; font-size: 1rem; padding-top: 0.15rem; }
+  .proc__item .h3 { margin-bottom: 0.35rem; }
+  .proc__out { margin-top: var(--space-3); display: inline-flex; padding: 0.25em 0.7em; border-radius: 999px; background: var(--teal-soft); color: var(--teal); font-weight: 600; }
+
+  .ben { list-style: none; display: grid; gap: 1px; background: rgba(169, 193, 245, 0.16); border: 1px solid rgba(169, 193, 245, 0.16); border-radius: var(--radius-lg); overflow: hidden; }
+  @media (min-width: 720px) { .ben { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1024px) { .ben { grid-template-columns: repeat(3, 1fr); } }
+  .ben__item { padding: var(--space-6); background: #061f30; display: grid; gap: var(--space-2); align-content: start; }
+  .ben__item .h3 { color: var(--ivory); }
+
+  .team { display: grid; gap: var(--space-5); }
+  @media (min-width: 900px) { .team { grid-template-columns: 1fr 1fr; } }
+  .team__card { display: grid; grid-template-columns: 120px 1fr; gap: var(--space-5); padding: var(--space-5); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); align-items: start; }
+  @media (min-width: 1100px) { .team__card { grid-template-columns: 160px 1fr; } }
+  .team__card :global(.team__img) { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); }
+  .team__title { color: var(--teal); font-weight: 600; font-size: 0.95rem; line-height: 1.4; }
+  @media (max-width: 480px) { .team__card { grid-template-columns: 1fr; } .team__card :global(.team__img) { max-width: 160px; } }
+</style>

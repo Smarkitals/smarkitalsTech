@@ -1,0 +1,101 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import InquiryCTA from '../../../components/InquiryCTA.astro';
+import FAQ from '../../../components/FAQ.astro';
+import ExtLink from '../../../components/ExtLink.astro';
+import Arrow from '../../../components/Arrow.astro';
+import { merceton as p } from '../../../content/products';
+import { sisters, site } from '../../../content/site';
+import { productLd, faqLd } from '../../../lib/seo';
+const path = '/products/merceton/';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Products', href: '/products/' }, { name: p.name, href: path }];
+const feats = p.features.filter((f) => f.status === 'published');
+const faqs = [
+  { q: 'What does Merceton cover today?', a: 'Storefronts, order workflows, invoicing and business ledgers. Ask us for a walkthrough to see how its current features match your requirements.' },
+  { q: 'Can you set it up for us?', a: 'Yes. Our team handles onboarding: configuring the workspace, importing your catalogue and opening data, testing orders end to end and training your team.' },
+  { q: 'Does it work alongside our existing systems?', a: 'That depends on the systems involved. We confirm integration needs during the fit check, before you commit.' },
+];
+const onboarding = [
+  { t: 'Fit check', d: 'We confirm Merceton fits your catalogue, workflows and integration needs.' },
+  { t: 'Set up', d: 'We configure the workspace and import products, customers and opening balances.' },
+  { t: 'Test and train', d: 'We run test orders end to end and train store, operations and finance users.' },
+  { t: 'Go live', d: 'We launch with you and support the first operating cycles.' },
+];
+---
+<BaseLayout
+  title="Merceton E-commerce Platform | Smarkitals Technologies"
+  description="Merceton is an e-commerce platform from Smarkitals Technologies that connects storefronts, order workflows, invoicing and business ledgers in one place."
+  breadcrumbs={crumbs}
+  jsonLd={[productLd({ name: p.name, summary: p.summary, path, features: feats.map((f) => f.title) }), faqLd(faqs)]}
+  pageType="ItemPage"
+>
+  <PageHero crumbs={crumbs} eyebrow="Product" title={`${p.name}. ${p.tagline}`} lede={p.summary} art="orbit">
+    <div class="btn-row">
+      <a class="btn btn--teal" href="/contact/?interest=merceton">Ask for a walkthrough <Arrow /></a>
+      {p.website && <ExtLink class="btn btn--ghost" href={p.website} dest="merceton">Visit the Merceton website</ExtLink>}
+    </div>
+    <p class="small muted">A product of {site.legalName}</p>
+  </PageHero>
+
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">What it covers</p>
+        <h2 class="h2">From the first click to the books.</h2>
+        <p class="lede">Most online businesses run the store in one tool and the accounts in another, then reconcile the two by hand. Merceton keeps the sale and the records behind it together.</p>
+      </div>
+      <ol class="mflow">
+        {feats.map((f, i) => (
+          <li class="mflow__item reveal" style={`--i:${i}`}>
+            <span class="mflow__n mono">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="h3">{f.title}</h3>
+            <p class="muted">{f.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div class="stack">
+        <p class="eyebrow">Who it’s for</p>
+        <h2 class="h2">Built for businesses that sell and account in one place.</h2>
+      </div>
+      <ul class="ticks">{p.audience.map((a) => <li>{a}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section section--deep">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Getting started</p>
+        <h2 class="h2">We set it up with you.</h2>
+      </div>
+      <ol class="onb">
+        {onboarding.map((o, i) => (
+          <li class="onb__item reveal" style={`--i:${i}`}><span class="mono onb__n">{String(i + 1).padStart(2, '0')}</span><h3 class="h3">{o.t}</h3><p class="muted">{o.d}</p></li>
+        ))}
+      </ol>
+      <p class="small muted mt-6">Need help with marketplace settlements or product profitability as well? Our group’s <ExtLink class="link" href="https://smarkitalsgroup.com/solutions/ecommerce-setup-operations/" dest="group">E-commerce Setup &amp; Operations</ExtLink> solution brings in finance support from {sisters.strategist.short}.</p>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap-narrow"><FAQ faqs={faqs} /></div>
+  </section>
+
+  <InquiryCTA title="See Merceton with your own catalogue in mind." text="Tell us what you sell, where you sell it and how orders and invoices are handled today. We’ll tailor the walkthrough to that." label="Ask for a walkthrough" interest="merceton" />
+</BaseLayout>
+<style>
+  .mflow { list-style: none; display: grid; gap: var(--space-4); counter-reset: m; }
+  @media (min-width: 900px) { .mflow { grid-template-columns: repeat(4, 1fr); } .mflow__item:not(:last-child)::after { content: ''; position: absolute; top: 2.6rem; right: calc(-1 * var(--space-4)); width: var(--space-4); height: 2px; background: var(--teal); opacity: 0.35; } }
+  .mflow__item { position: relative; display: grid; gap: var(--space-2); align-content: start; padding: var(--space-5); border-radius: var(--radius-lg); background: var(--ivory); border: 1px solid var(--line); }
+  .mflow__n { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--ink); color: var(--paper); font-weight: 600; margin-bottom: var(--space-2); }
+  .onb { list-style: none; display: grid; gap: var(--space-4); }
+  @media (min-width: 900px) { .onb { grid-template-columns: repeat(4, 1fr); } }
+  .onb__item { display: grid; gap: var(--space-2); align-content: start; padding: var(--space-5); border: 1px solid rgba(169, 193, 245, 0.2); border-radius: var(--radius); background: rgba(255, 255, 255, 0.03); }
+  .onb__item .h3 { color: var(--ivory); }
+  .onb__n { color: #a9c1f5; font-weight: 650; }
+</style>

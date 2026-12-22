@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import InquiryCTA from '../../components/InquiryCTA.astro';
+import Arrow from '../../components/Arrow.astro';
+import { publishedServices } from '../../content/services';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Services', href: '/services/' }];
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: publishedServices.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.title, url: `https://smarkitalstech.com/services/${s.slug}/` })),
+};
+---
+<BaseLayout
+  title="Services: Automation, ERP & BI | Smarkitals Technologies"
+  description="Workflow automation, inventory and procurement systems, finance automation, business intelligence, CRM and portals, ERP implementation and digital product delivery."
+  breadcrumbs={crumbs}
+  jsonLd={[itemList]}
+  pageType="CollectionPage"
+>
+  <PageHero crumbs={crumbs} eyebrow="Services" title="Systems that remove the work nobody should be doing by hand." lede="Each service starts with a business problem, not a tool. Pick the one closest to yours, or ask for a short assessment if you are not sure where to begin." art="grid" />
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="grid-3">
+        {publishedServices.map((s, i) => <ServiceCard s={s} i={i} />)}
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap split">
+      <div class="stack">
+        <p class="eyebrow">Every engagement</p>
+        <h2 class="h2">The same discipline, whatever we build.</h2>
+      </div>
+      <div class="stack-lg">
+        <ul class="ticks">
+          <li>We map the process and put a cost on the problem before recommending anything.</li>
+          <li>We prefer configuring what you already have over building something new.</li>
+          <li>You see working software early, and test evidence before go-live.</li>
+          <li>We stay through training and adoption, and review results after launch.</li>
+        </ul>
+        <a class="link" href="/approach/">Read about our approach <Arrow /></a>
+      </div>
+    </div>
+  </section>
+  <InquiryCTA />
+</BaseLayout>

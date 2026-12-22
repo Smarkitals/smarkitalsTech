@@ -1,0 +1,13 @@
+---
+/** Approved Mel Milap Foundation logos (SVG, from the official logo pack). */
+type Variant = 'horizontal' | 'horizontal-reverse' | 'stacked' | 'stacked-reverse' | 'icon' | 'icon-round' | 'icon-square';
+interface Props { variant?: Variant; height?: number; alt?: string; class?: string; eager?: boolean }
+const { variant = 'horizontal', height = 64, alt = 'Mel Milap Foundation — A Smarkitals Group Initiative', class: cls, eager = false } = Astro.props;
+const dims: Record<Variant, [number, number]> = {
+  horizontal: [365, 124], 'horizontal-reverse': [365, 124], stacked: [420, 352], 'stacked-reverse': [420, 352],
+  icon: [88, 88], 'icon-round': [200, 200], 'icon-square': [200, 200],
+};
+const [w, h] = dims[variant];
+const file = variant.startsWith('icon') ? `mmf-${variant}` : `mmf-logo-${variant}`;
+---
+<img src={`/brand/mmf/${file}.svg`} width={Math.round((w / h) * height)} height={height} alt={alt} class={cls} loading={eager ? 'eager' : 'lazy'} decoding="async" />
