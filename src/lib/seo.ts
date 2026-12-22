@@ -12,7 +12,15 @@ export const env = {
     (process.env.VERCEL_ENV === 'production' && import.meta.env.PUBLIC_ALLOW_INDEXING !== 'false'),
   gscVerification: (import.meta.env.PUBLIC_GSC_VERIFICATION as string | undefined) || '',
   bingVerification: (import.meta.env.PUBLIC_BING_VERIFICATION as string | undefined) || '',
-  inquiryEndpoint: (import.meta.env.PUBLIC_INQUIRY_ENDPOINT as string | undefined) || '',
+  /**
+   * Empty keeps the form switched off. On Vercel it switches on by itself once the email
+   * settings that api/inquiry.js needs are present at build time.
+   */
+  inquiryEndpoint:
+    (import.meta.env.PUBLIC_INQUIRY_ENDPOINT as string | undefined) ||
+    (process.env.VERCEL && process.env.RESEND_API_KEY && process.env.INQUIRY_FROM && process.env.INQUIRY_TO_TECHNOLOGIES
+      ? '/api/inquiry/'
+      : ''),
   turnstileSiteKey: (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined) || '',
   analyticsProvider: (import.meta.env.PUBLIC_ANALYTICS_PROVIDER as string | undefined) || '',
   analyticsScript: (import.meta.env.PUBLIC_ANALYTICS_SCRIPT as string | undefined) || '',

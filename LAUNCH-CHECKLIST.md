@@ -3,7 +3,7 @@
 ## Needs confirmation before launch
 - [ ] **Contact email** `info@smarkitalstech.com` — taken from the previous site. Confirm it is monitored (`src/content/site.ts`).
 - [ ] Phone number and address, if they should be published.
-- [ ] Inquiry recipients (`INQUIRY_TO_TECHNOLOGIES`, optional `INQUIRY_TO_STRATEGIST`) and a Resend sending domain.
+- [ ] Inquiry recipients (`INQUIRY_TO_TECHNOLOGIES`, optional `INQUIRY_TO_STRATEGIST`) and a Resend sending domain and API key. Steps are in README, "Inquiry form".
 - [ ] Verified social profile URLs (the old site linked Instagram, Facebook, LinkedIn and Twitter icons without confirmed URLs).
 - [ ] Privacy policy and terms of use text.
 - [ ] Merceton: confirm the four listed feature areas, and whether it has its own website or demo link.
@@ -28,7 +28,6 @@
 - [ ] Bing Webmaster Tools verification (`PUBLIC_BING_VERIFICATION`) and sitemap submission
 
 ## Before going live
-- [ ] Production env: `PUBLIC_ALLOW_INDEXING=true`
-- [ ] Point smarkitalstech.com (and www → apex 301) at the new deployment
+- [ ] Vercel: make smarkitalstech.com the primary domain and redirect www to it
 - [ ] Search Console verification and sitemap submission
 - [ ] Test one real inquiry end to end

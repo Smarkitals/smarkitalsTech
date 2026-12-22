@@ -164,7 +164,9 @@ const endpoint = env.inquiryEndpoint;
         ? 'Choose the closest match; we’ll take it from there.'
         : blocked
           ? 'Foundation inquiries are handled on its official website.'
-          : `This inquiry will go to ${ROUTE_NAMES[route]}.`;
+          : route === 'strategist'
+            ? `We’ll pass this inquiry on to ${ROUTE_NAMES.strategist}.`
+            : `This inquiry will go to ${ROUTE_NAMES[route]}.`;
       if (opt?.value) track('Interest selected', { interest: opt.value, route });
     };
     select.addEventListener('change', updateRoute);
@@ -234,11 +236,13 @@ const endpoint = env.inquiryEndpoint;
         // Success is shown only after the endpoint confirms delivery.
         form.hidden = true;
         okBox.hidden = false;
-        const name = ROUTE_NAMES[data.route] || ROUTE_NAMES.technologies;
+        const name = ROUTE_NAMES[body.route] || ROUTE_NAMES.technologies;
         okBox.querySelector("[data-success-text]")!.textContent = `It has been sent to ${name}, who will reply by email.`;
         okBox.focus();
         track('Inquiry sent', { route: data.route, interest: data.interest });
       } catch (err) {
+        // A Turnstile token works once, so a retry needs a fresh one.
+        (window as any).turnstile?.reset();
         errBox.hidden = false;
         const code = (err as Error).message;
         errBox.querySelector('[data-error-text]')!.textContent =

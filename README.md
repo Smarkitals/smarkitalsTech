@@ -43,23 +43,31 @@ Everything visitors read lives in `src/content/`:
 
 Share image: `npm run og` regenerates `public/og/default.png`.
 
-## Deploying (Cloudflare Pages recommended)
+## Deploying (Vercel)
 
-- Build command `npm run build`, output directory `dist`
+Pushing to `main` deploys to smarkitalstech.com. `vercel.json` holds the build settings, redirects and headers.
+
 - Indexing: Vercel production deployments are indexable automatically; previews are not. Set `PUBLIC_ALLOW_INDEXING=false` to keep production out of search, or `true` on other hosts.
-- On Vercel, redirects and headers come from `vercel.json` (`public/_redirects` and `public/_headers` are for Cloudflare/Netlify). `functions/api/inquiry.js` is a Cloudflare function and must be ported before the form is switched on there.
+- `public/_redirects` and `public/_headers` only apply on Cloudflare or Netlify.
 - See `.env.example` for every setting.
 
 ### Inquiry form
 
-The form is switched off until `PUBLIC_INQUIRY_ENDPOINT` is set; until then the contact page
-shows the email address. To switch it on with the included Pages Function
-(`functions/api/inquiry.js`, sends via Resend):
+`api/inquiry.js` is a Vercel Function that sends inquiries by email through Resend. The form stays
+off, showing the email address instead, until its settings exist. To switch it on:
 
-1. Set `PUBLIC_INQUIRY_ENDPOINT=/api/inquiry`
-2. Set server-side variables: `RESEND_API_KEY`, `INQUIRY_FROM`, `INQUIRY_TO_TECHNOLOGIES`,
-   optionally `INQUIRY_TO_STRATEGIST`, `TURNSTILE_SECRET_KEY` (+ `PUBLIC_TURNSTILE_SITE_KEY`), and `ALLOWED_ORIGIN=https://smarkitalstech.com`
-3. The site shows success only when the function returns `{ ok: true }`.
+1. In Resend, add and verify a sending domain (a subdomain such as `send.smarkitalstech.com` keeps it
+   apart from the existing mailbox DNS), then create an API key with sending access only.
+2. In Vercel → Settings → Environment Variables (Production), add:
+   - `RESEND_API_KEY`: the key, marked Sensitive
+   - `INQUIRY_FROM`: a sender on the verified domain, e.g. `Smarkitals Technologies <website@send.smarkitalstech.com>`
+   - `INQUIRY_TO_TECHNOLOGIES`: who receives inquiries (comma-separate several)
+   - `INQUIRY_TO_STRATEGIST`: optional, for advisory inquiries; otherwise they go to the Technologies inbox
+3. Redeploy. The form is switched on at build time, so changed settings need a new deployment.
+4. Send one real inquiry and check that it arrives.
+
+Optional spam protection: set both `PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`.
+Success is shown only after Resend accepts the message. `npm run test:inquiry` tests the endpoint without sending anything.
 
 Mel Milap Foundation inquiries are never sent through this form; visitors are sent to its official website.
 
